@@ -11,3 +11,4 @@ public interface EstadoJuego {
     void reanudarJuego();
     void terminarJuego();
 }
+//merge readme poner comandos 
