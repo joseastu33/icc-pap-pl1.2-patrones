@@ -115,7 +115,11 @@ public class PanelMarcador extends JPanel implements ObservadorJuego {
             etiquetaEstado.setText(
                     "Estado: " + estadoTexto
             );
-
+            if ("TABLERO_COMPLETO".equals(estado.getMotivoFinalizacion())) {
+            etiquetaEstado.setText("¡TABLERO COMPLETO!");
+            } else if ("COLISION".equals(estado.getMotivoFinalizacion())) {
+            etiquetaEstado.setText("Estado: TERMINADO");
+            }
             // COLOR DEL ESTADO
             switch (estadoTexto) {
 

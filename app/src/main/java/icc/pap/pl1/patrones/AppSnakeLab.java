@@ -228,16 +228,126 @@ espera.await();
     motorIntegracion.iniciarMotorJuego();
     javax.swing.Timer  finIntegracion = new javax.swing.Timer(12_000, e -> {
         motorIntegracion.detenerMotorJuego();
-        partidaIntegracion.terminarJuego();
+        partidaIntegracion.terminarJuego("COLISION");
         System.out.println("---- FIN PRUEBA INTEGRADORA ----");});
     finIntegracion.setRepeats(false);
     finIntegracion.start();
 
-    //estado: PASADO
-    SwingUtilities.invokeLater(() -> iniciarInterfaz());
     //no creamos otra partida PORQUE no queremos que reusar **partidaIntegracion** que pertenece a las pruebas
     //no a la ejecucion final
-    
+    ///CA10: Presionar Generar Aleatoria
+    /// la comida DEBERIA UBICARSE dentro de los LIMITES y FUERA del cuerpo
+    List<SegmentoSnake> cuerpoSCA10 = new ArrayList<>();
+    cuerpoSCA10.add(new SegmentoSnake(new CoordenadasTablero(5, 5)));
+    cuerpoSCA10.add(new SegmentoSnake(new CoordenadasTablero(4, 5)));
+    cuerpoSCA10.add(new SegmentoSnake(new CoordenadasTablero(3, 5)));
+
+    SerpienteSnake sCA10 = new SerpienteSnake(cuerpoSCA10, SentidoMovimiento.DERECHA);
+    TableroJuego tableroCA10 = new TableroJuego(20, 20);
+    PartidaSnake partidaCA10 = new PartidaSnake(tableroCA10, sCA10);
+    int generacionesCorrectas = 0;
+    System.out.println("===CA10: Presionar Generar Aleatoria===");
+    for(int i = 1; i <= 100; i++){
+        boolean generado = partidaCA10.generarComidaAleatoria();
+        if(!generado){
+            System.out.println("FALLO: No se PUDO GENERAR COMIDA");
+            break;
+        }
+        ComidaSnake comidaGenerada = partidaCA10.getComidaSnake();
+        int x = comidaGenerada.getCoordenadasTablero().getCoorX();
+        int y = comidaGenerada.getCoordenadasTablero().getCoorY();
+
+        //comprobar los LIMITES
+        boolean dentroDelTablero = x >= 0 && x < tableroCA10.getColumnas() && y >= 0 && y <tableroCA10.getFilas();
+        if(!dentroDelTablero){
+            System.out.println("FALLO en generacion "+ i + " | X=" + x + " | Y=" + y);
+            break;
+        }
+        generacionesCorrectas++;
+        System.out.println("Generación " + i + " | X=" + x + " | Y=" + y + " | CORRECTA");
+    }
+
+    System.out.println("=== RESULTADO CA10 ===");
+    System.out.println("Generaciones correctas: " + generacionesCorrectas + "/100");
+    System.out.println(generacionesCorrectas == 100 ? "CA10: PRUEBA SUPERADA" : "CA10: PRUEBA NO SUPERADA");
+
+    ///CA11: Solicitar comida sin casillas disponibles
+    /// se INFORMA que el TABLERO esta COMPLETO y la PARTIDA SE RESUELVE COHERENTEMENTE
+    // 1. CREAR TABLERO 2x2
+    TableroJuego tableroCA11 = new TableroJuego(2, 2);
+
+    // 2. CREAR SERPIENTE QUE OCUPE LAS CUATRO CASILLAS
+
+    List<SegmentoSnake> cuerpoCA11 = new ArrayList<>();
+
+    cuerpoCA11.add(new SegmentoSnake(new CoordenadasTablero(0, 0)));
+    cuerpoCA11.add(new SegmentoSnake(new CoordenadasTablero(1, 0)));
+    cuerpoCA11.add(new SegmentoSnake(new CoordenadasTablero(1, 1)));
+    cuerpoCA11.add(new SegmentoSnake(new CoordenadasTablero(0, 1)));
+
+    SerpienteSnake serpienteCA11 = new SerpienteSnake(cuerpoCA11, SentidoMovimiento.DERECHA);
+
+    // 3. CREAR PARTIDA
+    PartidaSnake partidaCA11 =new PartidaSnake(tableroCA11, serpienteCA11);
+    // 4. COMPROBAR QUE EL TABLERO ESTÁ COMPLETAMENTE OCUPADO
+    boolean cuerpoCompletoCA11 = serpienteCA11.getCuerpoSerpiente().size() == 4;
+    boolean sinComidaInicialCA11 = partidaCA11.getComidaSnake() == null;
+    boolean estadoInicialTerminadoCA11 = partidaCA11.getEstadoActual().getClass().getSimpleName().equals("EstadoTerminado");
+    boolean motivoInicialCorrectoCA11 ="TABLERO_COMPLETO".equals(partidaCA11.getMotivoFinalizacion());
+    // 5. SOLICITAR GENERACIÓN DE COMIDA
+    boolean generadoCA11 = partidaCA11.generarComidaAleatoria();
+    // 6. COMPROBAR EL RESULTADO DE LA SOLICITUD
+    boolean sinComidaFinalCA11 =
+            partidaCA11.getComidaSnake() == null;
+    boolean partidaTerminadaCA11 =
+            partidaCA11.getEstadoActual()
+                    .getClass()
+                    .getSimpleName()
+                    .equals("EstadoTerminado");
+    boolean motivoFinalCorrectoCA11 =
+            "TABLERO_COMPLETO".equals(
+                    partidaCA11.getMotivoFinalizacion()
+            );
+
+    // 7. MOSTRAR COMPROBACIONES
+    System.out.println("\n--- COMPROBACIONES ---");
+    System.out.println("¿La serpiente ocupa las 4 casillas?: "
+            + cuerpoCompletoCA11);
+    System.out.println("¿No existe comida inicial?: "
+            + sinComidaInicialCA11);
+    System.out.println("¿El estado inicial es EstadoTerminado?: "
+            + estadoInicialTerminadoCA11);
+    System.out.println("¿El motivo inicial es TABLERO_COMPLETO?: "
+            + motivoInicialCorrectoCA11);
+    System.out.println("¿Se generó comida?: "
+            + generadoCA11);
+    System.out.println("¿Continúa sin comida?: "
+            + sinComidaFinalCA11);
+    System.out.println("¿La partida terminó?: "
+            + partidaTerminadaCA11);
+    System.out.println("¿El motivo final es TABLERO_COMPLETO?: "
+            + motivoFinalCorrectoCA11);
+
+    // 8. RESULTADO GENERAL
+    boolean resultadoCA11 =
+            cuerpoCompletoCA11
+            && sinComidaInicialCA11
+            && estadoInicialTerminadoCA11
+            && motivoInicialCorrectoCA11
+            && !generadoCA11
+            && sinComidaFinalCA11
+            && partidaTerminadaCA11
+            && motivoFinalCorrectoCA11;
+
+    System.out.println("RESULTADO CA11");
+
+    System.out.println(
+            resultadoCA11
+                    ? "CA11: PRUEBA SUPERADA"
+                    : "CA11: PRUEBA NO SUPERADA");
+     //estado: PASADO
+    SwingUtilities.invokeLater(() -> iniciarInterfaz());
+
     }
 
     //metodo de PRUEBA (Auxiliar)

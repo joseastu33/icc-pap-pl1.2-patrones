@@ -34,7 +34,19 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "icc.pap.pl1.patrones.App"
+    mainClass = "icc.pap.pl1.patrones.AppSnakeLab"
+}
+
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "icc.pap.pl1.patrones.AppSnakeLab"
+    }
+
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(configurations.runtimeClasspath.get().map {
+        if (it.isDirectory) it else zipTree(it)
+    })
 }
 
 tasks.named<Test>("test") {

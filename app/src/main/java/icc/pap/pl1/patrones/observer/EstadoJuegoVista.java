@@ -8,17 +8,19 @@ public class EstadoJuegoVista {
     private final boolean velocidadModificada;
     private final long tiempoDoble;
     private final long tiempoVelocidad;
+    private final String motivoFinalizacion;
        
     //final para que lso datos del objeto no cambien despues de construirlo
     //constructor
     public EstadoJuegoVista(int puntuacion, String estado, boolean puntuacionDoble, boolean velocidadModificada,
-        long tiempoDoble, long tiempoVelocidad) {
+        long tiempoDoble, long tiempoVelocidad, String motivoFinalizacion) {
             this.puntuacion = puntuacion;
             this.estado = estado;
             this.puntuacionDoble = puntuacionDoble;
             this.velocidadModificada = velocidadModificada;
             this.tiempoDoble = tiempoDoble;
             this.tiempoVelocidad = tiempoVelocidad;
+            this.motivoFinalizacion = motivoFinalizacion;
          }
 
          public int getPuntuacion() {
@@ -44,6 +46,9 @@ public class EstadoJuegoVista {
          public long getTiempoVelocidad() {
              return tiempoVelocidad;
          }
+    public String getMotivoFinalizacion() {
+        return motivoFinalizacion;
+}
 
         
          
