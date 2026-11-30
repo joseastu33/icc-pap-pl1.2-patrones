@@ -111,6 +111,9 @@ public class VentanaPrincipal extends JFrame implements ObservadorJuego {
         principal.add(contenido, BorderLayout.CENTER);
 
         add(principal);
+        EstadoJuegoVista estadoInicial = partidaSnake.crearEstadoVista();
+        actualizar(estadoInicial);
+        panelMarcador.actualizar(estadoInicial);
     }
 
     // ENCABEZADO CON IMAGEN DE SERPIENTE

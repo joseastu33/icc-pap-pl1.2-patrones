@@ -31,7 +31,7 @@ import icc.pap.pl1.patrones.observer.SujetoJuego;
 public class PartidaSnake implements SujetoJuego {
 
     private EstadoPartida estadoPartida;
-
+    private String motivoFinalizacion;
     private SerpienteSnake serpienteSnake;
     private GeneradorComida generadorComida;
     private EstadoJuego estadoActual;
@@ -69,6 +69,7 @@ public class PartidaSnake implements SujetoJuego {
         this.estadoActual = new EstadoPreparado(this);
 
         if (this.comidaSnake == null) {
+            this.motivoFinalizacion = "TABLERO_COMPLETO";
             this.estadoActual = new EstadoTerminado(this);
         }
     }
@@ -120,14 +121,13 @@ public class PartidaSnake implements SujetoJuego {
         estadoActual.reanudarJuego();
     }
 
-    public void terminarJuego() {
-
+    public void terminarJuego(String motivo) {
+        this.motivoFinalizacion = motivo;
         estadoActual.terminarJuego();
-
+        cambiarEstado(new EstadoTerminado(this));
         System.out.println(
-                "COLISION | Estado actual: "
-                + estadoActual.getClass().getSimpleName()
-        );
+                 "Partida terminada | Motivo: " + motivo + " | Estado actual: "+
+                 estadoActual.getClass().getSimpleName());
     }
 
     public boolean estaJugando() {
@@ -164,7 +164,7 @@ public class PartidaSnake implements SujetoJuego {
         if (fueraDelTablero(siguientePosicion)
                 || chocaConCuerpo(siguientePosicion, serpienteCome)) {
 
-            terminarJuego();
+            terminarJuego("COLISION");
             return;
         }
 
@@ -208,7 +208,7 @@ public class PartidaSnake implements SujetoJuego {
             );
 
             if (comidaSnake == null) {
-                terminarJuego();
+                terminarJuego("TABLERO COMPLETO");
             } else {
                 notificarObservadores(crearEstadoVista());
             }
@@ -282,7 +282,7 @@ public class PartidaSnake implements SujetoJuego {
         }
     }
 
-    private EstadoJuegoVista crearEstadoVista() {
+    public EstadoJuegoVista crearEstadoVista() {
 
         return new EstadoJuegoVista(
                 puntuacion,
@@ -290,7 +290,7 @@ public class PartidaSnake implements SujetoJuego {
                 gestorEfectos.tienePuntuacionDoble(),
                 gestorEfectos.tieneVelocidadModificada(),
                 gestorEfectos.getTiempoDoble(),
-                gestorEfectos.getTiempoVelocidad()
+                gestorEfectos.getTiempoVelocidad(), motivoFinalizacion
         );
     }
 
@@ -393,7 +393,7 @@ public class PartidaSnake implements SujetoJuego {
         );
 
         if (comidaSnake == null) {
-            terminarJuego();
+            terminarJuego("TABLERO_COMPLETO");
             return false;
         }
 
@@ -445,15 +445,18 @@ public class PartidaSnake implements SujetoJuego {
 
         // Recuperar estado inicial
         if (comidaSnake == null) {
-
+            motivoFinalizacion = "TABLERO_COMPLETO";
             estadoActual = new EstadoTerminado(this);
 
         } else {
-
+            motivoFinalizacion = null;
             estadoActual = new EstadoPreparado(this);
         }
 
         // Actualizar observadores
         notificarObservadores(crearEstadoVista());
+    }
+    public String getMotivoFinalizacion() {
+        return motivoFinalizacion;
     }
 }
